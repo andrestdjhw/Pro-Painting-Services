@@ -99,7 +99,7 @@ function pps_js_data() {
     'gbpUrl'        => $biz['gbp_url'],
     'socials'       => array_map(fn($label, $url) => array('label' => $label, 'url' => $url), array_keys($biz['socials']), $biz['socials']),
     'privacyUrl'    => home_url('/privacy-policy/'),
-    'termsUrl'      => home_url('/terms-and-conditions/'),
+    'termsUrl'      => home_url('/terms-of-service/'),
     'agencyName'    => '828 Marketing Solutions',
     'agencyUrl'     => 'https://828marketingsolutions.com',
     'quoteUrl'      => home_url('/contact/'),
@@ -124,7 +124,7 @@ function pps_js_data() {
  * Creates the site's pages once (idempotent) and sets the static front page.
  * Bump PPS_PAGES_VERSION to run it again after adding pages.
  */
-const PPS_PAGES_VERSION = 3;
+const PPS_PAGES_VERSION = 4;
 
 function pps_create_pages() {
   if ((int) get_option('pps_pages_version') >= PPS_PAGES_VERSION) {
@@ -167,8 +167,27 @@ function pps_create_pages() {
   $ensure('projects', 'Projects');
   $contact = $ensure('contact', 'Contact');
   $ensure('service-areas', 'Service Areas', $contact);
-  $ensure('privacy-policy', 'Privacy Policy');
-  $ensure('terms-and-conditions', 'Terms and Conditions', 0, file_get_contents(get_theme_file_path('/inc/content/terms-and-conditions.html')));
+  // v4: the theme's placeholder "Terms and Conditions" page becomes the client's "Terms of Service".
+  // Its content is replaced only if it is still the untouched placeholder; WordPress keeps the old
+  // slug, so /terms-and-conditions/ redirects to /terms-of-service/.
+  $old_terms = get_page_by_path('terms-and-conditions');
+  if ($old_terms && !get_page_by_path('terms-of-service')) {
+    $update = array('ID' => $old_terms->ID, 'post_name' => 'terms-of-service', 'post_title' => 'Terms of Service');
+    if (str_contains($old_terms->post_content, 'These Terms and Conditions ("Terms") govern')) {
+      $update['post_content'] = file_get_contents(get_theme_file_path('/inc/content/terms-of-service.html'));
+    }
+    wp_update_post($update);
+  }
+
+  // Legal copy supplied by the client (Nov 2026); only used when the page is new or empty.
+  $privacy_html = file_get_contents(get_theme_file_path('/inc/content/privacy-policy.html'));
+  $privacy      = get_page_by_path('privacy-policy');
+  // WordPress creates this page with its own sample text ("Suggested text: …"); replace that too.
+  if ($privacy && str_contains($privacy->post_content, 'Suggested text:')) {
+    wp_update_post(array('ID' => $privacy->ID, 'post_content' => $privacy_html));
+  }
+  $ensure('privacy-policy', 'Privacy Policy', 0, $privacy_html);
+  $ensure('terms-of-service', 'Terms of Service', 0, file_get_contents(get_theme_file_path('/inc/content/terms-of-service.html')));
 
   update_option('show_on_front', 'page');
   update_option('page_on_front', $home);
@@ -180,7 +199,9 @@ function pps_create_pages() {
 
   update_option('pps_pages_version', PPS_PAGES_VERSION);
 }
-add_action('admin_init', 'pps_create_pages');
+// Runs on any request (front end too) so new page versions apply without visiting WP Admin;
+// it returns immediately once PPS_PAGES_VERSION is stored.
+add_action('init', 'pps_create_pages', 20);
 add_action('after_switch_theme', 'pps_create_pages');
 
 /** Child pages of /services/ that match a configured service use the shared landing template. */
@@ -202,3 +223,25 @@ function pps_template_include($template) {
   return $template;
 }
 add_filter('template_include', 'pps_template_include');
+
+/**
+ * UpdraftPlus: leave the theme's node_modules (build tooling, hundreds of MB) out of the
+ * "Themes" backup, so restoring or migrating a backup never uploads it to the server.
+ */
+function pps_updraft_exclude_node_modules($exclude, $path) {
+  $path = wp_normalize_path($path);
+  if (basename($path) === 'node_modules' && str_contains($path, '/themes/' . get_template() . '/')) {
+    return true;
+  }
+  return $exclude;
+}
+add_filter('updraftplus_exclude_directory', 'pps_updraft_exclude_node_modules', 10, 2);
+
+/** The old /terms-and-conditions/ URL (renamed to Terms of Service in Nov 2026) redirects permanently. */
+function pps_legacy_redirects() {
+  if (is_404() && trim(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/') === 'terms-and-conditions') {
+    wp_safe_redirect(home_url('/terms-of-service/'), 301);
+    exit;
+  }
+}
+add_action('template_redirect', 'pps_legacy_redirects');

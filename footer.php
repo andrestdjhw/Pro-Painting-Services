@@ -13,7 +13,7 @@
         <p class="mt-4 text-xs">
           &copy; <?php echo esc_html(date('Y') . " {$biz['name']}"); ?>. All rights reserved. ·
           <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">Privacy Policy</a> ·
-          <a href="<?php echo esc_url(home_url('/terms-and-conditions/')); ?>">Terms and Conditions</a> ·
+          <a href="<?php echo esc_url(home_url('/terms-of-service/')); ?>">Terms of Service</a> ·
           Site by <a href="https://828marketingsolutions.com" target="_blank" rel="noopener">828 Marketing Solutions</a>
         </p>
         <ul class="mt-4">

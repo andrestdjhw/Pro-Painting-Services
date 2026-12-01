@@ -17,7 +17,7 @@ function pps_page_seo() {
     'services' => array('title' => 'Painting Services for Commercial & Managed Properties | PPS', 'description' => 'Commercial exterior, multifamily, interior unit, hotel and specialty surface painting in New Mexico. Find the service that fits your property.'),
     'projects' => array('title' => 'Projects | Pro Painting Services', 'description' => 'Browse Pro Painting Services work by property type and painting scope across New Mexico.'),
     'service-areas'        => array('title' => 'Service Areas | Albuquerque, Rio Rancho & New Mexico | PPS', 'description' => 'Pro Painting Services works with commercial, multifamily and hospitality properties in Albuquerque, Rio Rancho and throughout New Mexico.'),
-    'terms-and-conditions' => array('title' => 'Terms and Conditions | Pro Painting Services', 'description' => 'Terms and conditions for using the Pro Painting Services website and submitting project quote requests.'),
+    'terms-of-service'     => array('title' => 'Terms of Service | Pro Painting Services', 'description' => 'Terms for service requests submitted to Pro Painting Services and for our customer text messaging (SMS) program.'),
     'privacy-policy'       => array('title' => 'Privacy Policy | Pro Painting Services', 'description' => 'How Pro Painting Services collects, uses and protects the information submitted through this website.'),
     'contact'  => array('title' => 'Contact & Request a Quote | Pro Painting Services', 'description' => 'Call (505) 582-7126 or send a project request to Pro Painting Services. Serving commercial and managed properties across New Mexico.'),
   );

@@ -62,7 +62,7 @@ export default function Footer({ data }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <p>&copy; {year} {data.siteName}. All rights reserved.</p>
             <a href={data.privacyUrl} className={linkClass}>Privacy Policy</a>
-            <a href={data.termsUrl} className={linkClass}>Terms and Conditions</a>
+            <a href={data.termsUrl} className={linkClass}>Terms of Service</a>
             <button type="button" data-cookie-settings className={linkClass}>Cookie Settings</button>
           </div>
           <p>

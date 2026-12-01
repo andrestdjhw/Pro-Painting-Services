@@ -55,6 +55,7 @@ export default function QuoteForm({ data, variant = "full", service = "", headin
     service: initialService(data, service),
     details: "",
     consent: false,
+    sms_consent: false, // optional SMS opt-in (A2P 10DLC): never pre-checked, never required
     website: "" // honeypot
   })
   const [errors, setErrors] = useState({})
@@ -247,6 +248,28 @@ export default function QuoteForm({ data, variant = "full", service = "", headin
           {errors.consent && (
             <p id={`${id("consent")}-error`} className="mt-1 text-sm text-brand" role="alert">{errors.consent}</p>
           )}
+        </div>
+
+        {/* Optional SMS opt-in: wording from the client's Terms of Service (Nov 2026) */}
+        <div className="sm:col-span-2">
+          <label className={`flex items-start gap-3 ${isHero ? "text-xs text-white/70" : "text-sm text-steel-600"}`}>
+            <input
+              id={id("sms_consent")}
+              type="checkbox"
+              name="sms_consent"
+              checked={values.sms_consent}
+              onChange={update}
+              onFocus={onFocus}
+              className={`mt-0.5 flex-none accent-brand ${isHero ? "h-4 w-4" : "h-5 w-5"}`}
+            />
+            <span>
+              I agree to receive service-related text messages from Pro Painting Services about my request, estimate,
+              appointments, project updates, and invoices. Message frequency varies. Message and data rates may apply.
+              Reply STOP to opt out or HELP for help. Consent is optional and is not required to purchase services. See our{" "}
+              <a href={data.termsUrl} className="underline hover:text-brand">Terms of Service</a> and{" "}
+              <a href={data.privacyUrl} className="underline hover:text-brand">Privacy Policy</a>.
+            </span>
+          </label>
         </div>
       </div>
 
