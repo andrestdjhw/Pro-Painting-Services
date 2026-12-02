@@ -225,17 +225,18 @@ function pps_template_include($template) {
 add_filter('template_include', 'pps_template_include');
 
 /**
- * UpdraftPlus: leave the theme's node_modules (build tooling, hundreds of MB) out of the
- * "Themes" backup, so restoring or migrating a backup never uploads it to the server.
+ * UpdraftPlus: leave the theme's development folders out of the "Themes" backup, so
+ * restoring or migrating a backup never uploads them to the server:
+ * node_modules (build tooling, hundreds of MB) and .git (repository history).
  */
-function pps_updraft_exclude_node_modules($exclude, $path) {
+function pps_updraft_exclude_dev_dirs($exclude, $path) {
   $path = wp_normalize_path($path);
-  if (basename($path) === 'node_modules' && str_contains($path, '/themes/' . get_template() . '/')) {
+  if (in_array(basename($path), array('node_modules', '.git'), true) && str_contains($path, '/themes/' . get_template() . '/')) {
     return true;
   }
   return $exclude;
 }
-add_filter('updraftplus_exclude_directory', 'pps_updraft_exclude_node_modules', 10, 2);
+add_filter('updraftplus_exclude_directory', 'pps_updraft_exclude_dev_dirs', 10, 2);
 
 /** The old /terms-and-conditions/ URL (renamed to Terms of Service in Nov 2026) redirects permanently. */
 function pps_legacy_redirects() {
